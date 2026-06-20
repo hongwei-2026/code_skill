@@ -1,0 +1,4 @@
+# AI 可选依赖说明
+#
+# DeepSeek 调用使用 Python 标准库 urllib，无需安装第三方包。
+# 启用 AI 时在系统环境变量中设置 DEEPSEEK_API_KEY（见 config/README.md）。

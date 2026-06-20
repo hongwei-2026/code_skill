@@ -1,0 +1,35 @@
+#include <atomic>
+#include <thread>
+
+struct Node {
+    int value;
+    Node* next;
+};
+
+class LockFreeStack {
+    std::atomic<Node*> head{nullptr};
+public:
+    void push(int v) {
+        Node* n = new Node{v, head.load()};
+        while (!head.compare_exchange_weak(n->next, n)) {}
+    }
+    bool pop(int& out) {
+        Node* old = head.load();
+        while (old && !head.compare_exchange_weak(old, old->next)) {}
+        if (!old) return false;
+        out = old->value;
+        delete old;
+        return true;
+    }
+};
+
+void test() {
+    LockFreeStack s;
+    std::thread t1([&] { for (int i = 0; i < 100; ++i) s.push(i); });
+    std::thread t2([&] {
+        int v;
+        while (s.pop(v)) {}
+    });
+    t1.join();
+    t2.join();
+}

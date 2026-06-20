@@ -1,0 +1,14 @@
+# 规则族扩展（YAML）— 与 rule-families.json 合并加载
+residue_token_extra:
+  - Relay
+  - Capsule
+  - Codecache
+  - PhaseEcho
+
+db_echo_fields:
+  - contextRelayWindows
+  - tensorPhaseEchoes
+  - analyzeRelays
+
+db_queue_fields:
+  - delayedCompileQueue

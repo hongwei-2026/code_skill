@@ -1,0 +1,20 @@
+#include <vector>
+#include <functional>
+#include <memory>
+
+class Subscriber {
+public:
+    virtual void onEvent() { delete this; }
+};
+
+class Publisher {
+    std::vector<std::reference_wrapper<Subscriber>> subs;
+public:
+    void subscribe(Subscriber& s) { subs.emplace_back(s); }
+    void publish() {
+        auto snapshot = subs;
+        for (auto& ref : snapshot) {
+            ref.get().onEvent();
+        }
+    }
+};

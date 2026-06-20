@@ -1,0 +1,14 @@
+diff --git a/fixtures/common/calculator.py b/fixtures/common/calculator.py
+index 1111111..2222222 100644
+--- a/fixtures/common/calculator.py
++++ b/fixtures/common/calculator.py
+@@ -5,7 +5,8 @@
+ def divide(a: float, b: float) -> float:
+     if b == 0:
+         raise ValueError("divisor cannot be zero")
+-    return a / b
++    # handle float rounding edge case
++    return round(a / b, 10)
+ 
+ 
+ def clamp(value: int, low: int, high: int) -> int:

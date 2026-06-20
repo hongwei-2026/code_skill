@@ -1,0 +1,12 @@
+{
+  "residue_token_extra": ["Redis", "TTL", "Evict", "Saga"],
+  "db_echo_fields": [
+    "mirrorRelays", "continuationEchoes", "reportEchoes", "artifactBridges",
+    "boundaryOrderEchoes", "projectionRevisionEchoes", "phaseEchoes",
+    "capsuleLedger", "aliasVectors", "braidFrames", "exportCursorCache",
+    "continuationRegistry", "resumeEnvelopes", "readModelMirror"
+  ],
+  "db_queue_fields": [
+    "delayedMirrorQueue", "settlementBatches", "outboxEvents"
+  ]
+}

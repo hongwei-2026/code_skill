@@ -1,0 +1,9 @@
+{
+  "comment": "Optional local-only publish scan rules. Copy to publish_scan_rules.local.json for extra checks. This file is NOT packed into the submit ZIP.",
+  "rules": [
+    {
+      "id": "L901",
+      "pattern": "YOUR_EXTRA_REGEX_HERE"
+    }
+  ]
+}

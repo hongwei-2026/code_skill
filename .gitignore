@@ -1,0 +1,27 @@
+# Secrets & local config
+**/*.env
+**/deepseek.env
+**/config/deepseek.env
+**/*.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Skill runtime cache
+.change-test-audit/
+.security-change-audit/
+
+# Temp / pack artifacts
+**/.tmp*
+**/fixtures/.tmp*
+**/*-submit.zip
+**/*.zip
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
