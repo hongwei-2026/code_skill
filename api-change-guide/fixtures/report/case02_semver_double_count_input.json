@@ -1,0 +1,41 @@
+{
+  "changes": [
+    {
+      "file": "openapi:/payments",
+      "symbol": "POST /payments",
+      "kind": "openapi",
+      "change_type": "added",
+      "severity": "compatible",
+      "old_signature": "",
+      "new_signature": "新增 POST /payments",
+      "line": 0,
+      "reason": "新增 POST /payments",
+      "migration_hint": "文档新增方法，按需接入。",
+      "source": "openapi"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "breaking": 0,
+    "compatible": 1
+  },
+  "openapi": {
+    "changes": [
+      {
+        "path": "/payments",
+        "method": "POST",
+        "change_type": "added",
+        "severity": "compatible",
+        "detail": "新增 POST /payments",
+        "migration_hint": "文档新增方法，按需接入。"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "breaking": 0,
+      "compatible": 1
+    },
+    "spec_version": "3.0.0",
+    "error": null
+  }
+}

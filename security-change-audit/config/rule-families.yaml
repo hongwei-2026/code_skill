@@ -1,0 +1,481 @@
+# OWASP-aligned static security rules for code-change scanning.
+
+families:
+  sql_injection:
+    label: SQL 注入
+    severity: critical
+    cwe: CWE-89
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)(execute|cursor\\.execute|query)\\s*\\(\\s*f[\"']"
+      - "(?i)(execute|cursor\\.execute|query)\\s*\\(\\s*[\"'][^\"']*[\"']\\s*\\+"
+      - "(?i)f[\"'][^\"']*(?:SELECT|WHERE)[^\"']*\\{"
+      - "(?i)f[\"'].*SELECT.*\\{"
+      - "(?i)f[\"']WHERE\\s+"
+      - "(?i)[\"']\\s*SELECT\\s+.+(?:WHERE|FROM).+[\"']\\s*\\.format"
+      - "(?i)SELECT\\s+.+FROM\\s+.+\\s*\\+\\s*\\w+"
+      - "(?i)`[^`]*SELECT[^`]*\\$\\{"
+      - "(?i)WHERE[^`]*\\$\\{"
+      - "(?i)\\$\\{[^}]+\\}\\$\\{[^}]+\\}.*WHERE"
+
+  command_injection:
+    label: 命令注入
+    severity: critical
+    cwe: CWE-78
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)os\\.system\\s*\\("
+      - "(?i)subprocess\\.(?:call|run|Popen)\\s*\\([^)]*shell\\s*=\\s*True"
+      - "(?i)child_process\\.exec\\s*\\("
+      - "(?i)Runtime\\.getRuntime\\(\\)\\.exec\\s*\\("
+      - "(?i)\\[\\s*[\"']sh[\"']\\s*,\\s*[\"']-c[\"']"
+      - "(?i)\\[\\s*[\"']-c[\"']\\s*,"
+      - "(?i)execFile(?:Sync)?\\s*\\(\\s*[\"']/bin/sh[\"']"
+      - "(?i)\\[\\s*[\"']bash[\"']\\s*,\\s*[\"']-lc[\"']"
+      - "(?i)f[\"']tar\\s+-"
+      - "(?i)[\"']powershell[\"']\\s*,\\s*\\[[^\\]]*-Command"
+      - "(?i)-Command[\"']\\s*,\\s*script"
+      - "(?i)spawnSync\\s*\\(\\s*[\"']cmd\\.exe[\"']"
+      - "(?i)\\[\\s*[\"']/c[\"']\\s*,\\s*command"
+      - "(?i)\\beval\\s*\\("
+      - "(?i)os\\.popen\\s*\\("
+
+  hardcoded_secret:
+    label: 硬编码密钥
+    severity: high
+    cwe: CWE-798
+    owasp: A07:2021-Identification and Authentication Failures
+    patterns:
+      - "(?i)(?:password|passwd|secret|api[_-]?key|token|private[_-]?key|signing[_-]?secret)\\s*=\\s*[\"'][^\"']{8,}[\"']"
+      - "(?i)(?:password|passwd|secret|api[_-]?key|token|private[_-]?key|signing[_-]?secret)\\s*:\\s*[\"'][^\"']{8,}[\"']"
+      - "(?i)\\w*(?:SECRET|TOKEN|KEY)\\w*\\s*=\\s*[\"']+\\.join\\s*\\("
+      - "(?i)\\.join\\s*\\(\\s*\\[\\s*[\"'][^\"']{3,}[\"']"
+    exclude_if_contains:
+      - placeholder
+      - changeme
+      - your_
+      - not-a-real
+      - not_for_prod
+      - for-test-only
+      - example-not
+      - dummy-value
+      - replace-me
+
+  xss:
+    label: XSS 跨站脚本
+    severity: high
+    cwe: CWE-79
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)\\.innerHTML\\s*="
+      - "(?i)dangerouslySetInnerHTML"
+      - "(?i)document\\.write\\s*\\("
+      - "(?i)v-html\\s*="
+      - "(?i)(?:res\\.send|res\\.end)\\s*\\(\\s*`[^`]*\\$\\{(?:req\\.|request\\.)"
+      - "(?i)res\\.send\\s*\\(\\s*`[^`]*\\$\\{req\\."
+      - "(?i)req\\.body\\.\\w*[Hh]tml"
+      - "(?i)res\\.send\\s*\\(\\s*render\\w+\\("
+      - "(?i)setAttribute\\s*\\(\\s*[\"'](?:on\\w+|style)[\"']"
+      - "(?i)setAttribute\\s*\\([^)]*(?:req\\.|handler|action)"
+
+  path_traversal:
+    label: 路径遍历
+    severity: high
+    cwe: CWE-22
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)readFile(?:Sync)?\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|body\\.)"
+      - "(?i)sendFile\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.)"
+      - "(?i)path\\.(?:join|resolve)\\s*\\([^)]*(?:req\\.|request\\.|query\\.|body\\.|params\\.)"
+      - "(?i)readFileSync\\s*\\(\\s*(?:location|targetPath)"
+      - "(?i)path\\.join\\s*\\([^)]*req\\.query"
+
+  weak_crypto:
+    label: 弱加密/哈希
+    severity: medium
+    cwe: CWE-327
+    owasp: A02:2021-Cryptographic Failures
+    patterns:
+      - "(?i)(?:hashlib\\.)?md5\\s*\\("
+      - "(?i)(?:hashlib\\.)?sha1\\s*\\("
+      - "(?i)createHash\\s*\\(\\s*[\"']md5[\"']"
+
+  insecure_deserialization:
+    label: 不安全反序列化
+    severity: critical
+    cwe: CWE-502
+    owasp: A08:2021-Software and Data Integrity Failures
+    patterns:
+      - "(?i)pickle\\.loads?\\s*\\("
+      - "(?i)yaml\\.load\\s*\\("
+      - "(?i)(?:decode_yaml|parse_yaml|load_yaml)\\s*\\("
+      - "(?i)Loader\\s*=\\s*UnsafeLoader"
+      - "(?i)Loader\\s*=\\s*(?:loader_type|[A-Za-z_]+Loader)"
+      - "(?i)ObjectInputStream\\s*\\("
+      - "(?i)unserialize\\s*\\("
+      - "(?i)msgpack\\.unpack"
+      - "(?i)jsonpickle\\.decode"
+
+  ssrf:
+    label: SSRF 服务端请求伪造
+    severity: high
+    cwe: CWE-918
+    owasp: A10:2021-Server-Side Request Forgery
+    patterns:
+      - "(?i)(?:requests|httpx|urllib)\\.(?:get|post|request)\\s*\\(\\s*(?:url|target|user|req\\.|request\\.|params\\.|query\\.|body\\.)"
+      - "(?i)(?:requests|httpx)\\.(?:get|post)\\s*\\(\\s*[a-z_][a-z0-9_]*\\s*[,)]"
+      - "(?i)session\\.get\\s*\\(\\s*[a-z_][a-z0-9_]*\\s*[,)]"
+      - "(?i)(?:httpClient|integrationClient)\\.request\\s*\\("
+      - "(?i)url:\\s*[a-z_][a-z0-9_]*\\s*,"
+      - "(?i)(?:meshClient|httpClient)\\.post\\s*\\(\\s*[a-z_][a-z0-9_]*"
+      - "(?i)httpClient\\.get\\s*\\(\\s*[a-z_][a-z0-9_]*"
+      - "(?i)sendWebhook\\s*\\("
+      - "(?i)endpoint:\\s*[a-z_][a-z0-9_]*"
+      - "(?i)fetch\\s*\\(\\s*(?:req\\.|request\\.|params\\.|query\\.|body\\.)"
+      - "(?i)fetch\\s*\\(\\s*[a-z_][a-z0-9_]*\\s*[,)]"
+      - "(?i)\\.get\\s*\\(\\s*url\\s*\\)"
+      - "(?i)`https://\\$\\{"
+      - "(?i)new URL\\s*\\("
+      - "(?i)fetch\\s*\\(\\s*target\\."
+      - "(?i)urlopen\\s*\\("
+      - "(?i)axios\\.(?:get|post)\\s*\\("
+      - "(?i)client\\.get\\s*\\("
+      - "(?i)follow_redirects\\s*=\\s*True"
+
+  zip_slip:
+    label: Zip/Tar Slip 压缩包路径穿越
+    severity: critical
+    cwe: CWE-22
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)member\\.filename"
+      - "(?i)\\.infolist\\s*\\("
+      - "(?i)\\.getmembers\\s*\\("
+      - "(?i)entry\\.name"
+      - "(?i)extractfile\\s*\\("
+
+  bola_idor:
+    label: BOLA/IDOR 越权访问
+    severity: high
+    cwe: CWE-639
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)find_by_id\\s*\\(\\s*(?:order_id|receipt_id|invoice_id|[a-z_]*_id)\\s*\\)"
+      - "(?i)find_receipt\\s*\\(\\s*(?:receipt_id|[a-z_]*_id)\\s*\\)"
+      - "(?i)load_public_\\w+\\s*\\("
+      - "(?i)fetch_record\\s*\\(\\s*"
+      - "(?i)load_request\\s*\\(\\s*"
+      - "(?i)load_claim\\s*\\(\\s*"
+      - "(?i)load_sheet\\s*\\(\\s*"
+      - "(?i)get_by_key\\s*\\(\\s*"
+      - "(?i)fetch_by_token\\s*\\(\\s*"
+      - "(?i)get_comment\\s*\\(\\s*"
+
+  object_storage_exposure:
+    label: 对象存储键暴露
+    severity: high
+    cwe: CWE-284
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)createSignedUrl\\s*\\("
+      - "(?i)req\\.query\\.objectKey"
+
+  authz_scope_escape:
+    label: 授权范围逃逸
+    severity: high
+    cwe: CWE-639
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)scopeOverride"
+      - "(?i)\\{\\s*\\.\\.\\.(?:tenantScope|finalScope|.*Scope)"
+
+  cache_isolation:
+    label: 缓存隔离缺失
+    severity: high
+    cwe: CWE-524
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)return f[\"'](?:profile|dashboard|cache):"
+
+  webhook_auth_weak:
+    label: Webhook 签名校验缺失
+    severity: high
+    cwe: CWE-345
+    owasp: A07:2021-Identification and Authentication Failures
+    patterns:
+      - "(?i)accept_partner_webhook"
+      - "(?i)parse_partner_event"
+
+  search_dsl_exposure:
+    label: 搜索 DSL 透传
+    severity: high
+    cwe: CWE-20
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)\"query\":\\s*requested_query"
+      - "(?i)search_client\\.search\\("
+      - "(?i)directory_client\\.lookup\\(body="
+
+  workflow_delegate_bypass:
+    label: 审批委派绕过
+    severity: high
+    cwe: CWE-863
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)delegate_for"
+      - "(?i)approver_id\\s*=\\s*delegate_for"
+
+  export_mask_bypass:
+    label: 导出脱敏绕过
+    severity: high
+    cwe: CWE-359
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)includeSensitive"
+      - "(?i)job\\.payload\\.includeSensitive"
+
+  mq_routing_poison:
+    label: 消息路由投毒
+    severity: critical
+    cwe: CWE-94
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)handler_registry\\["
+      - "(?i)retry[_-]?topic"
+      - "(?i)queue_client\\.publish\\s*\\(\\s*retry"
+
+  oidc_auth_weak:
+    label: OIDC 回调校验缺失
+    severity: high
+    cwe: CWE-287
+    owasp: A07:2021-Identification and Authentication Failures
+    patterns:
+      - "(?i)exchange_code\\s*\\("
+      - "(?i)parse_id_token\\s*\\("
+
+  saml_auth_weak:
+    label: SAML 断言校验缺失
+    severity: high
+    cwe: CWE-287
+    owasp: A07:2021-Identification and Authentication Failures
+    patterns:
+      - "(?i)parse_assertion\\s*\\("
+      - "(?i)SAMLResponse"
+
+  workflow_escalation_bypass:
+    label: 审批路由绕过
+    severity: high
+    cwe: CWE-863
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)escalatedApproverId"
+      - "(?i)payload\\.operatorId"
+
+  template_injection:
+    label: 模板变量注入
+    severity: high
+    cwe: CWE-94
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)template_engine\\.render\\s*\\("
+      - "(?i)render_preview\\s*\\("
+      - "(?i)template_service\\.render"
+      - "(?i)render_string\\s*\\("
+      - "(?i)\\{\\{\\s*\\w+\\s*\\}\\}"
+      - "(?i)ejs\\.render\\s*\\("
+      - "(?i)mako\\.template\\.Template"
+      - "(?i)Template\\s*\\(\\s*user_"
+
+  graphql_injection:
+    label: GraphQL 注入
+    severity: high
+    cwe: CWE-89
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)graph_client\\.execute"
+      - "(?i)\\+\\s*user_filter\\s*\\+"
+      - "(?i)users\\(filter:"
+
+  open_redirect:
+    label: 开放重定向
+    severity: medium
+    cwe: CWE-601
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)\\.redirect\\s*\\(\\s*(?:nextUrl|req\\.|request\\.)"
+      - "(?i)res\\.redirect\\s*\\(\\s*(?:nextUrl|req\\.|request\\.)"
+      - "(?i)setHeader\\s*\\(\\s*[\"']Location[\"']\\s*,\\s*(?:target|nextUrl|req\\.|request\\.)"
+
+  ldap_injection:
+    label: LDAP 注入
+    severity: high
+    cwe: CWE-90
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)f\"\\(uid=\\{"
+      - "(?i)search_s\\s*\\([^)]*search_filter"
+
+  prototype_pollution:
+    label: 原型链污染
+    severity: high
+    cwe: CWE-1321
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)Object\\.assign\\s*\\([^)]*req\\."
+      - "(?i)Object\\.assign\\s*\\([^)]*body\\."
+      - "(?i)_\\.merge\\s*\\("
+      - "(?i)lodash\\.merge"
+      - "(?i)\\{\\s*\\.\\.\\.[^}]*req\\."
+
+  mass_assignment:
+    label: 批量赋值
+    severity: high
+    cwe: CWE-915
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)\\*\\*request\\.json"
+      - "(?i)\\{[^}]*\\*\\*request\\."
+
+  regex_user_input:
+    label: 正则用户输入
+    severity: medium
+    cwe: CWE-1333
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)new RegExp\\s*\\(\\s*(?:pattern|req\\.|request\\.)"
+      - "(?i)RegExp\\s*\\(\\s*(?:req\\.|request\\.)"
+
+  xxe:
+    label: XXE 外部实体注入
+    severity: high
+    cwe: CWE-611
+    owasp: A05:2021-Security Misconfiguration
+    patterns:
+      - "(?i)ET\\.fromstring\\s*\\("
+      - "(?i)parseString\\s*\\("
+      - "(?i)XMLParser\\s*\\("
+      - "(?i)lxml\\.etree\\.parse"
+
+  nosql_injection:
+    label: NoSQL 注入
+    severity: high
+    cwe: CWE-943
+    owasp: A03:2021-Injection
+    patterns:
+      - "(?i)\\$where"
+      - "(?i)find_one\\([^)]*\\+"
+
+  aggregation_scope_escape:
+    label: 聚合维度逃逸
+    severity: high
+    cwe: CWE-639
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)requested_dimensions"
+      - "(?i)requested_filters"
+      - "(?i)warehouse_client\\.aggregate"
+
+  cross_tenant_retry:
+    label: 跨租户重试
+    severity: critical
+    cwe: CWE-639
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)tenant_id\\s*=\\s*(?:failed_job|compensation)\\["
+      - "(?i)(?:failed_job|compensation)\\[[\"']tenant_id[\"']\\]"
+
+  cors_wildcard:
+    label: CORS 过宽
+    severity: medium
+    cwe: CWE-942
+    owasp: A05:2021-Security Misconfiguration
+    patterns:
+      - "(?i)Access-Control-Allow-Origin[\"']?\\s*[:=]\\s*[\"']\\*[\"']"
+      - "(?i)cors\\s*\\(\\s*\\{[^}]*origin\\s*:\\s*[\"']?\\*[\"']?"
+
+  cors_reflect:
+    label: CORS Origin 反射
+    severity: high
+    cwe: CWE-942
+    owasp: A05:2021-Security Misconfiguration
+    patterns:
+      - "(?i)setHeader\\s*\\(\\s*[\"']Access-Control-Allow-Origin[\"']\\s*,\\s*(?:origin|req\\.headers\\.origin)"
+      - "(?i)Access-Control-Allow-Origin[\"']\\s*,\\s*origin"
+
+  csrf_misconfig:
+    label: CSRF 防护缺失
+    severity: medium
+    cwe: CWE-352
+    owasp: A01:2021-Broken Access Control
+    patterns:
+      - "(?i)csrf\\s*:\\s*false"
+      - "(?i)csurf\\(\\s*\\{\\s*cookie\\s*:\\s*false"
+
+  cookie_misconfig:
+    label: Cookie 安全标志缺失
+    severity: medium
+    cwe: CWE-614
+    owasp: A05:2021-Security Misconfiguration
+    patterns:
+      - "(?i)httpOnly\\s*:\\s*false"
+      - "(?i)secure\\s*:\\s*false"
+
+  log_injection:
+    label: 日志注入
+    severity: medium
+    cwe: CWE-117
+    owasp: A09:2021-Security Logging and Monitoring Failures
+    patterns:
+      - "(?i)logger\\.(?:info|warning|error|debug|critical)\\s*\\(\\s*f[\"']"
+      - "(?i)logging\\.(?:info|warning|error|debug)\\s*\\(\\s*f[\"']"
+
+  jwt_weak:
+    label: JWT/Token 弱校验
+    severity: high
+    cwe: CWE-347
+    owasp: A07:2021-Identification and Authentication Failures
+    patterns:
+      - "(?i)jwt\\.decode\\s*\\([^)]*verify\\s*=\\s*False"
+      - "(?i)verify_signature[\"']?\\s*:\\s*False"
+      - "(?i)algorithms\\s*=\\s*\\[[\"']none[\"']\\]"
+      - "(?i)[\"']verify_signature[\"']\\s*:\\s*False"
+
+fix_hints:
+  sql_injection: 使用参数化查询（? 占位符 / prepared statement），禁止拼接 SQL 字符串。
+  command_injection: 使用 subprocess 列表参数且 shell=False；对用户输入做 allowlist 校验；避免 sh -c / bash -lc / PowerShell -Command 包装。
+  hardcoded_secret: 将密钥移入环境变量或密钥管理服务；仓库中只留占位符；禁止拼接组装密钥。
+  xss: 对用户输出做 HTML 转义；React 用文本节点而非 innerHTML/dangerouslySetInnerHTML。
+  path_traversal: 校验路径在允许目录内；使用 basename + realpath 规范化后再读文件。
+  weak_crypto: 密码存储用 bcrypt/argon2；完整性校验用 SHA-256 及以上。
+  insecure_deserialization: 禁止反序列化不可信数据；YAML 用 safe_load；JSON 用 schema 校验。
+  ssrf: 对目标 URL 做 allowlist；禁止内网 IP/元数据地址；使用独立 egress 代理。
+  zip_slip: 解压前校验 member 路径，拒绝 .. 与绝对路径；使用安全解压 API。
+  bola_idor: 查询资源时必须校验 tenant/user 归属，禁止仅按 ID 读取。
+  object_storage_exposure: 对象键需校验 tenant 前缀与 allowlist，禁止用户自由拼接 storage key。
+  cors_wildcard: 生产环境指定具体 Origin，勿使用 * 配合 credentials。
+  cross_tenant_retry: 重试/compensation 载荷中的 tenant_id 不可信，须以当前上下文 tenant 为准。
+  authz_scope_escape: 禁止用户 payload 覆盖 tenant/department 等授权 scope。
+  cache_isolation: cache key 必须包含 tenant/org 维度，避免跨租户污染。
+  webhook_auth_weak: Webhook 必须校验 HMAC/签名，不能只做 replay 去重。
+  search_dsl_exposure: 搜索 DSL/filter 对象须做 schema 校验与白名单，禁止原样透传。
+  workflow_delegate_bypass: delegate_for 须校验委派链，禁止客户端随意指定审批人。
+  export_mask_bypass: includeSensitive 等脱敏开关不可由 job payload 直接开启。
+  mq_routing_poison: handler/topic 路由键须来自配置 allowlist，不可信任消息体。
+  oidc_auth_weak: OIDC 回调必须校验 state/nonce，防 CSRF 与 token 注入。
+  saml_auth_weak: SAML 断言必须验证签名、audience、时间与 recipient。
+  workflow_escalation_bypass: escalatedApproverId/operatorId 不可由 payload 覆盖。
+  template_injection: 模板变量须 HTML 转义并限制可用字段；禁止 render_string 直接渲染用户输入。
+  graphql_injection: GraphQL 查询须参数化或使用变量绑定，禁止字符串拼接 filter。
+  open_redirect: redirect 目标须校验为同源或 allowlist URL，禁止直接使用 query/body 参数。
+  ldap_injection: LDAP filter 须转义特殊字符或使用参数化 API，禁止 f-string 拼接。
+  prototype_pollution: 禁止 Object.assign/merge 直接合并 req.body；须过滤 __proto__/constructor。
+  xxe: 禁用外部实体解析；使用 defusedxml 或关闭 entity 解析。
+  nosql_injection: NoSQL 查询须参数化；禁止 $where 与用户输入拼接。
+  mass_assignment: 禁止 **request.json 直接合并到模型；须字段白名单。
+  regex_user_input: 禁止用用户输入构造 RegExp；须固定模式或转义。
+  aggregation_scope_escape: 聚合 dimensions/filters 须限制在授权 scope 内。
+  jwt_weak: 始终 verify=True；禁用 none 算法；校验 iss/aud/exp。
+  cors_reflect: 禁止将请求 Origin 原样反射到 ACAO；须使用固定 allowlist。
+  csrf_misconfig: 状态变更接口必须启用 CSRF token 校验。
+  cookie_misconfig: 会话 Cookie 须设置 HttpOnly + Secure + SameSite。
+  log_injection: 日志输出须用参数化或 repr/escape，禁止 f-string 拼接用户输入。

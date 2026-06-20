@@ -1,0 +1,12 @@
+diff --git a/fixtures/common/utils.ts b/fixtures/common/utils.ts
+index 1111111..2222222 100644
+--- a/fixtures/common/utils.ts
++++ b/fixtures/common/utils.ts
+@@ -8,3 +8,8 @@ export const parseIds = (raw: string): string[] => {
+   if (!raw.trim()) return [];
+   return raw.split(",").map((s) => s.trim()).filter(Boolean);
+ };
++
++export function retry<T>(fn: () => Promise<T>, max = 3): Promise<T> {
++  return fn().catch((err) => (max <= 1 ? Promise.reject(err) : retry(fn, max - 1)));
++}

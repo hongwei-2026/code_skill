@@ -1,0 +1,45 @@
+{
+  "changes": [
+    {
+      "file": "src/user.ts",
+      "symbol": "deleteUser",
+      "kind": "function",
+      "change_type": "removed",
+      "severity": "breaking",
+      "old_signature": "deleteUser(id: string)",
+      "new_signature": "",
+      "line": 8,
+      "reason": "公开 API deleteUser 已删除",
+      "migration_hint": "替换为新的删除接口"
+    },
+    {
+      "file": "src/user.ts",
+      "symbol": "listUsers",
+      "kind": "function",
+      "change_type": "added",
+      "severity": "compatible",
+      "old_signature": "",
+      "new_signature": "listUsers(page?: number)",
+      "line": 12,
+      "reason": "新增公开 API listUsers",
+      "migration_hint": "旧调用方无需改动"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "breaking": 1,
+    "compatible": 1
+  },
+  "semver": {
+    "recommended_bump": "major",
+    "reason": "检测到 1 项破坏性变更。",
+    "action": "通知调用方并补迁移文档。",
+    "current_version": "1.2.0",
+    "suggested_version": "2.0.0",
+    "stats": {
+      "breaking": 1,
+      "compatible": 1,
+      "total": 2
+    }
+  }
+}

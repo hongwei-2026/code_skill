@@ -1,0 +1,9 @@
+deepseek.env
+config/deepseek.env
+*.env
+.change-test-audit/
+__pycache__/
+*.pyc
+.agents/
+*-submit.zip
+change-test-audit.zip

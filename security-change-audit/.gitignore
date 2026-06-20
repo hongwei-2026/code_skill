@@ -1,0 +1,6 @@
+config/deepseek.env
+.security-change-audit/
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,54 @@
+{
+  "changes": [
+    {
+      "file": "src/user.ts",
+      "symbol": "getUser",
+      "kind": "function",
+      "change_type": "removed",
+      "severity": "breaking",
+      "old_signature": "getUser(id: string)",
+      "new_signature": "",
+      "line": 12,
+      "reason": "公开 API getUser 已删除",
+      "migration_hint": "删除或替换 getUser 的调用",
+      "source": "code"
+    },
+    {
+      "file": "openapi:/users/{id}",
+      "symbol": "GET /users/{id}",
+      "kind": "openapi",
+      "change_type": "modified",
+      "severity": "breaking",
+      "old_signature": "",
+      "new_signature": "GET /users/{id} 契约变更",
+      "line": 0,
+      "reason": "GET /users/{id} 契约变更",
+      "migration_hint": "参数/请求体/响应 schema 变更，可能破坏现有客户端。",
+      "source": "openapi"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "breaking": 2,
+    "compatible": 0
+  },
+  "openapi": {
+    "changes": [
+      {
+        "path": "/users/{id}",
+        "method": "GET",
+        "change_type": "modified",
+        "severity": "breaking",
+        "detail": "GET /users/{id} 契约变更",
+        "migration_hint": "参数/请求体/响应 schema 变更，可能破坏现有客户端。"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "breaking": 1,
+      "compatible": 0
+    },
+    "spec_version": "3.0.0",
+    "error": null
+  }
+}

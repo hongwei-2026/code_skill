@@ -1,0 +1,20 @@
+diff --git a/fixtures/common/calculator.py b/fixtures/common/calculator.py
+index 1111111..2222222 100644
+--- a/fixtures/common/calculator.py
++++ b/fixtures/common/calculator.py
+@@ -1,6 +1,12 @@
+ """Common case: simple Python with branches and exceptions."""
+ 
+ 
+ def divide(a: float, b: float) -> float:
++    if a is None or b is None:
++        raise TypeError("arguments must be numbers")
+     if b == 0:
+         raise ValueError("divisor cannot be zero")
+     return a / b
++
++
++def safe_mod(a: int, b: int) -> int:
++    if b == 0:
++        return 0
++    return a % b

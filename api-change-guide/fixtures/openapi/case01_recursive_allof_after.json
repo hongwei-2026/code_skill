@@ -1,0 +1,61 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Invoice API",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/invoice": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/BaseInvoice"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RequiredTrace"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BaseInvoice": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        }
+      },
+      "RequiredTrace": {
+        "type": "object",
+        "required": [
+          "traceId"
+        ],
+        "properties": {
+          "traceId": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

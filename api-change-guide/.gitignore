@@ -1,0 +1,6 @@
+config/deepseek.env
+.api-change-guide/
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,21 @@
+{
+  "changes": [
+    {
+      "file": "services/payment/src/api.ts",
+      "symbol": "createPayment",
+      "kind": "function",
+      "change_type": "modified",
+      "severity": "breaking",
+      "old_signature": "createPayment(amount: number)",
+      "new_signature": "createPayment(amount: number, currency: string)",
+      "line": 1,
+      "reason": "createPayment 签名已变更",
+      "migration_hint": "检查调用方是否补充 currency 参数"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "breaking": 1,
+    "compatible": 0
+  }
+}

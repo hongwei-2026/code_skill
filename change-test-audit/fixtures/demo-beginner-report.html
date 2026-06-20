@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <title>测试缺口诊断 — 新手视图</title>
+  <style>
+    :root { --bg:#0f1419; --card:#1a2332; --text:#e6edf3; --muted:#8b949e;
+             --p0:#f85149; --p1:#d29922; --accent:#58a6ff; --ai:#3fb950; }
+    * { box-sizing:border-box; }
+    body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--text);
+            margin:0; padding:24px; line-height:1.6; }
+    .hero { max-width:960px; margin:0 auto 24px; }
+    h1 { font-size:1.5rem; margin:0 0 8px; }
+    .stats { display:flex; gap:16px; flex-wrap:wrap; margin:16px 0; }
+    .stat { background:var(--card); padding:12px 20px; border-radius:8px; }
+    .stat b { font-size:1.4rem; color:var(--accent); display:block; }
+    .cards { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+    .card { background:var(--card); border-radius:12px; padding:20px;
+             border-left:4px solid var(--p0); }
+    .card.priority-P1 { border-left-color:var(--p1); }
+    .badge { background:var(--p0); color:#fff; font-size:0.75rem; padding:2px 8px;
+              border-radius:4px; margin-right:8px; }
+    .priority-P1 .badge { background:var(--p1); }
+    h3 { display:inline; font-size:1.1rem; margin:0; }
+    dl { margin:12px 0 0; }
+    dt { color:var(--muted); font-size:0.85rem; margin-top:10px; }
+    dd { margin:4px 0 0; }
+    code { background:#0d1117; padding:2px 6px; border-radius:4px; font-size:0.9em; }
+    .ai-box { margin-top:12px; padding:12px; background:#0d1117; border-radius:8px;
+               border:1px solid var(--ai); }
+    .ai-box .fix { color:var(--ai); }
+    footer { max-width:960px; margin:24px auto; color:var(--muted); font-size:0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>测试缺口诊断面板（新手友好）</h1>
+    <p>不用先看懂专业术语 — 每条卡片告诉你<strong>测什么、为什么、去哪改</strong>。</p>
+    <div class="stats">
+      <div class="stat"><b>2</b>待补测试点</div>
+      <div class="stat"><b>2</b>优先 (P0)</div>
+      <div class="stat"><b>关</b>AI 解释</div>
+    </div>
+  </div>
+  <div class="cards">
+        <article class="card priority-P0">
+          <header>
+            <span class="badge">P0</span>
+            <h3>「format_price」还缺「边界/极端输入」测试</h3>
+          </header>
+          <dl>
+            <dt>这是什么？</dt><dd>专门试「容易出 bug 的输入」：空字符串、0、null、特别大的数。很多线上 bug 都藏在这里。</dd>
+            <dt>为什么要测？</dt><dd>建议优先补 — 漏测这里最容易出线上问题</dd>
+            <dt>去哪改？</dt><dd><code>去改/查看：d:\xunfei_skill\change-test-audit\fixtures\partial_project\src\price.py 第 6 行附近 里的 `format_price`</code></dd>
+            <dt>怎么做？</dt><dd>写一条测试：传入空值/0/极值，看是否符合预期</dd>
+            <dt>测试名参考</dt><dd><code>test_format_price_handles_empty_or_zero_input</code></dd>
+          </dl>
+          
+        </article>
+        <article class="card priority-P0">
+          <header>
+            <span class="badge">P0</span>
+            <h3>「format_price」还缺「错误处理」测试</h3>
+          </header>
+          <dl>
+            <dt>这是什么？</dt><dd>故意传入「不该传的值」，看程序会不会**明确报错**，而不是悄悄返回错结果或崩溃无提示。</dd>
+            <dt>为什么要测？</dt><dd>建议优先补 — 漏测这里最容易出线上问题</dd>
+            <dt>去哪改？</dt><dd><code>去改/查看：d:\xunfei_skill\change-test-audit\fixtures\partial_project\src\price.py 第 6 行附近 里的 `format_price`</code></dd>
+            <dt>怎么做？</dt><dd>写一条测试：用 pytest.raises / expect().toThrow 断言会报错</dd>
+            <dt>测试名参考</dt><dd><code>test_format_price_raises_on_invalid_input</code></dd>
+          </dl>
+          
+        </article></div>
+  <footer>生成时间 2026-06-19 04:22 UTC · change-test-audit v1.3</footer>
+</body>
+</html>
