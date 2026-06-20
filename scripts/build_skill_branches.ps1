@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # Build standalone skill branches from monorepo subdirectories.
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
 
 $skills = @("change-test-audit", "security-change-audit", "api-change-guide")
