@@ -19,13 +19,16 @@ foreach ($skill in $skills) {
     robocopy (Join-Path $Root $skill) $stage /E /NFL /NDL /NJH /NJS | Out-Null
     Copy-Item (Join-Path $Root ".gitignore") $stage -Force
 
-    git checkout --orphan $skill 2>$null
-    git rm -rf --cached . 2>$null | Out-Null
+    git checkout main 2>&1 | Out-Null
+    git branch -D $skill 2>&1 | Out-Null
+    git checkout --orphan $skill 2>&1 | Out-Null
+    git rm -rf --cached . 2>&1 | Out-Null
     Get-ChildItem -Force | Where-Object { $_.Name -ne ".git" } | Remove-Item -Recurse -Force
     robocopy $stage . /E /NFL /NDL /NJH /NJS | Out-Null
     git add -A
     git commit -m "Standalone skill package: $skill"
 }
 
-git checkout main
+git checkout main 2>&1 | Out-Null
+if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
 Write-Host "Done. Branches: $($skills -join ', ')"
